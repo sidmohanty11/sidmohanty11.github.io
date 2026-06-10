@@ -2,8 +2,11 @@
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
 
-const lifeUpdates = {
+type Update = { id: number; title: string; highlight?: boolean };
+
+const lifeUpdates: Record<string, Update[]> = {
   "2025": [
+    { id: 2, title: "Relocated to Amsterdam to join Builder.io on-site", highlight: true },
     { id: 1, title: "Promoted to Software Engineer II at Builder.io" },
   ],
   "2024": [
@@ -68,9 +71,27 @@ blogs = blogs.splice(0, 3);
                 data-year-content={year}
               >
                 {updates.map((u) => (
-                  <li class="timeline-entry">
-                    <span class="entry-dot"></span>
-                    <span class="entry-text">{u.title}</span>
+                  <li class={`timeline-entry ${u.highlight ? "highlight" : ""}`}>
+                    {u.highlight ? (
+                      <span class="entry-pin">
+                        <span class="pin-ping"></span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
+                        </svg>
+                      </span>
+                    ) : (
+                      <span class="entry-dot"></span>
+                    )}
+                    <span class="entry-text">
+                      {u.title}
+                      {u.highlight && (
+                        <span class="entry-tag">
+                          <span class="tag-flag" aria-hidden="true"></span>
+                          Amsterdam, NL
+                        </span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -375,6 +396,107 @@ blogs = blogs.splice(0, 3);
 
   .timeline-entry:hover .entry-text {
     color: #d4d4d8;
+  }
+
+  /* Highlighted (Amsterdam) entry */
+  .timeline-entry.highlight {
+    position: relative;
+    margin: 0.25rem -0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 10px;
+    background: linear-gradient(100deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.05), transparent 70%);
+    border: 1px solid rgba(129, 140, 248, 0.18);
+    overflow: hidden;
+  }
+
+  .timeline-entry.highlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shimmer 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    60%, 100% { background-position: -200% 0; }
+  }
+
+  .entry-pin {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+    color: #a78bfa;
+  }
+
+  .entry-pin svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.6));
+    animation: pinBob 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pinBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .pin-ping {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(167, 139, 250, 0.5);
+    transform: translateX(-50%);
+    animation: pinPing 2s ease-out infinite;
+  }
+
+  @keyframes pinPing {
+    0% { transform: translateX(-50%) scale(0.6); opacity: 0.7; }
+    100% { transform: translateX(-50%) scale(2.6); opacity: 0; }
+  }
+
+  .timeline-entry.highlight .entry-text {
+    color: #e9d5ff;
+    position: relative;
+    z-index: 1;
+  }
+
+  .entry-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-left: 0.625rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 100px;
+    background: rgba(129, 140, 248, 0.12);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #c4b5fd;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .tag-flag {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    background: linear-gradient(to bottom, #ae1c28 0 33.33%, #ffffff 33.33% 66.66%, #21468b 66.66% 100%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
   }
 
   /* Talk Card */

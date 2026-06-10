@@ -5,9 +5,18 @@
 <section class="hero">
   <div class="hero-content">
     <div class="hero-intro">
-      <div class="status-badge">
-        <span class="status-dot"></span>
-        <span class="status-text">Software Engineer II @ Builder.io</span>
+      <div class="status-row">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span class="status-text">Software Engineer II @ Builder.io</span>
+        </div>
+        <div class="location-badge">
+          <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span class="location-text">Amsterdam, NL</span>
+        </div>
       </div>
 
       <h1 class="hero-name">
@@ -106,6 +115,15 @@
     flex: 1;
   }
 
+  /* Status row */
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.75rem;
+  }
+
   /* Status badge */
   .status-badge {
     display: inline-flex;
@@ -115,9 +133,41 @@
     background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(34, 197, 94, 0.03));
     border: 1px solid rgba(34, 197, 94, 0.2);
     border-radius: 100px;
-    margin-bottom: 1.75rem;
     backdrop-filter: blur(8px);
     box-shadow: 0 0 20px rgba(34, 197, 94, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  /* Location badge */
+  .location-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.875rem;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.04));
+    border: 1px solid rgba(129, 140, 248, 0.22);
+    border-radius: 100px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .location-icon {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2;
+    color: #a78bfa;
+    animation: locationBob 2.4s ease-in-out infinite;
+  }
+
+  @keyframes locationBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  .location-text {
+    font-size: 0.8rem;
+    color: #c4b5fd;
+    font-weight: 500;
+    letter-spacing: 0.01em;
   }
 
   .status-dot {
