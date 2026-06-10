@@ -115,7 +115,13 @@ blogs = blogs.splice(0, 3);
                 data-year-content={year}
               >
                 {updates.map((u) => (
-                  <li class={`timeline-entry ${u.highlight ? "highlight" : ""}`}>
+                  <li
+                    class={`timeline-entry ${u.highlight ? "highlight" : ""}`}
+                    id={u.highlight ? "amsterdamTrigger" : undefined}
+                    role={u.highlight ? "button" : undefined}
+                    tabindex={u.highlight ? 0 : undefined}
+                    title={u.highlight ? "Replay the move to Amsterdam" : undefined}
+                  >
                     {u.highlight ? (
                       <span class="entry-pin">
                         <span class="pin-ping"></span>
@@ -133,6 +139,12 @@ blogs = blogs.splice(0, 3);
                         <span class="entry-tag">
                           <span class="tag-flag" aria-hidden="true"></span>
                           Amsterdam, NL
+                        </span>
+                      )}
+                      {u.highlight && (
+                        <span class="entry-replay">
+                          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20" /></svg>
+                          Play
                         </span>
                       )}
                     </span>
@@ -251,7 +263,7 @@ blogs = blogs.splice(0, 3);
     position: fixed;
     inset: 0;
     z-index: 9999;
-    display: flex;
+    display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -260,19 +272,16 @@ blogs = blogs.splice(0, 3);
     background:
       radial-gradient(ellipse 90% 60% at 50% 30%, rgba(99, 102, 241, 0.18), transparent 70%),
       linear-gradient(180deg, #05060f 0%, #080814 45%, #0a0a1c 100%);
+  }
+
+  .amsterdam-intro.active {
+    display: flex;
     animation: introFade 5s ease forwards;
   }
 
   @keyframes introFade {
     0%, 86% { opacity: 1; visibility: visible; }
     100% { opacity: 0; visibility: hidden; pointer-events: none; }
-  }
-
-  .amsterdam-intro.dismissed {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
   }
 
   .intro-stars {
@@ -479,7 +488,7 @@ blogs = blogs.splice(0, 3);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .amsterdam-intro { display: none; }
+    .amsterdam-intro.active { display: none; }
   }
 
   /* Sections */
@@ -700,9 +709,43 @@ blogs = blogs.splice(0, 3);
     background: linear-gradient(to bottom, #818cf8, #a78bfa);
   }
 
-  .timeline-entry.highlight:hover {
+  .timeline-entry.highlight {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .timeline-entry.highlight:hover,
+  .timeline-entry.highlight:focus-visible {
     padding-left: 1rem;
-    background: linear-gradient(120deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.05) 60%, transparent);
+    background: linear-gradient(120deg, rgba(99, 102, 241, 0.13), rgba(168, 85, 247, 0.06) 60%, transparent);
+  }
+
+  .entry-replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+    transition: all 0.2s ease;
+  }
+
+  .entry-replay svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .timeline-entry.highlight:hover .entry-replay,
+  .timeline-entry.highlight:focus-visible .entry-replay {
+    color: #ede9fe;
+    background: rgba(129, 140, 248, 0.18);
+    border-color: rgba(129, 140, 248, 0.3);
   }
 
   .entry-pin {
@@ -1096,14 +1139,32 @@ blogs = blogs.splice(0, 3);
 
   (window as any).toggleYear = toggleYear;
 
-  // Amsterdam intro: allow click-to-skip and remove from DOM once finished
+  // Amsterdam intro: play when the timeline entry is clicked
   const intro = document.getElementById("amsterdamIntro");
-  if (intro) {
-    const dismiss = () => {
-      intro.classList.add("dismissed");
-      window.setTimeout(() => intro.remove(), 600);
-    };
-    intro.addEventListener("click", dismiss);
-    window.setTimeout(() => intro.remove(), 5200);
+  const introTrigger = document.getElementById("amsterdamTrigger");
+  let introTimer: number | undefined;
+
+  function stopIntro() {
+    if (introTimer) window.clearTimeout(introTimer);
+    intro?.classList.remove("active");
   }
+
+  function playIntro() {
+    if (!intro) return;
+    intro.classList.remove("active");
+    void intro.offsetWidth; // restart CSS animations
+    intro.classList.add("active");
+    if (introTimer) window.clearTimeout(introTimer);
+    introTimer = window.setTimeout(stopIntro, 5200);
+  }
+
+  introTrigger?.addEventListener("click", playIntro);
+  introTrigger?.addEventListener("keydown", (e) => {
+    const key = (e as KeyboardEvent).key;
+    if (key === "Enter" || key === " ") {
+      e.preventDefault();
+      playIntro();
+    }
+  });
+  intro?.addEventListener("click", stopIntro);
 </script>
